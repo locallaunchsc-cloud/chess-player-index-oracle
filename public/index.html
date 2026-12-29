@@ -1,58 +1,258 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chess Player Index Oracle</title>
+<meta name="description" content="One index per chess player. Rating, recent form vs expected score, activity decay. Signed, recomputable, anyone can verify.">
 <style>
-body{background:#0a0e14;color:#e6edf3;font-family:ui-monospace,Menlo,monospace;margin:0;padding:24px}
-h1{font-size:22px} .sub{color:#8b949e;max-width:760px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
-.card{background:#11161f;border:1px solid #26303f;border-radius:12px;padding:18px}
-.name{font-size:18px;font-weight:700}.idx{font-size:44px;color:#3fb950;margin:8px 0}
-.row{display:flex;justify-content:space-between;color:#8b949e;padding:3px 0}
-.row b{color:#e6edf3} button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit}
-input,select{background:#0d1117;color:#e6edf3;border:1px solid #26303f;border-radius:8px;padding:9px;font-family:inherit}
-.hash{word-break:break-all;font-size:11px;color:#6e7681}.ok{color:#3fb950}.bad{color:#f85149}
-</style></head><body>
-<h1>♟ Chess Player Index Oracle</h1>
-<p class="sub">One index per player. Rating, recent form vs expected score, activity decay.
-Long a player in form, short a player fading. Every record signed, inputs hashed,
-anyone can recompute it from public games. Always ask for proofs.</p>
-<div>
-<input id="u" placeholder="username" value="magnuscarlsen">
-<select id="p"><option value="chesscom">Chess.com</option><option value="lichess">Lichess</option></select>
-<select id="t"><option>blitz</option><option>rapid</option><option>bullet</option></select>
-<button onclick="loadOne(document.getElementById('u').value,document.getElementById('p').value,document.getElementById('t').value,true)">Get index</button>
-</div>
-<div class="grid" id="grid"></div>
+  :root{
+    --bg:#f7f7f5; --ink:#111113; --muted:#6f6f76; --faint:#a8a8ae;
+    --card:rgba(255,255,255,.72); --line:rgba(17,17,19,.08);
+    --accent:#0a7d4f; --accent-soft:rgba(10,125,79,.09);
+    --down:#c0392b; --down-soft:rgba(192,57,43,.08);
+    --radius:28px;
+    --shadow:0 1px 2px rgba(17,17,19,.04),0 12px 40px -12px rgba(17,17,19,.12);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0b0b0d; --ink:#f4f4f2; --muted:#9a9aa2; --faint:#5c5c64;
+      --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+      --accent:#34c98a; --accent-soft:rgba(52,201,138,.12);
+      --down:#ff7a6b; --down-soft:rgba(255,122,107,.12);
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 48px -16px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    min-height:100dvh;
+  }
+  .glow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .glow::before{content:"";position:absolute;width:900px;height:900px;border-radius:50%;
+    top:-520px;left:50%;transform:translateX(-50%);
+    background:radial-gradient(circle,var(--accent-soft),transparent 65%)}
+  main{position:relative;max-width:960px;margin:0 auto;padding:72px 24px 96px}
+
+  /* header */
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(40px,7vw,68px);font-weight:700;letter-spacing:-.035em;line-height:1.02;margin:16px 0 20px}
+  .lede{font-size:clamp(17px,2.4vw,20px);line-height:1.55;color:var(--muted);max-width:560px;font-weight:450}
+  .lede b{color:var(--ink);font-weight:600}
+
+  /* search */
+  .search{margin:44px 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .field{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow);
+    transition:border-color .25s var(--ease),transform .25s var(--ease)}
+  .field:focus-within{border-color:var(--accent)}
+  .field input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);
+    font:inherit;font-size:16px;font-weight:500}
+  .field input::placeholder{color:var(--faint)}
+  .go{border:0;cursor:pointer;background:var(--ink);color:var(--bg);font:inherit;
+    font-size:15px;font-weight:600;border-radius:999px;padding:12px 24px;
+    transition:transform .2s var(--ease),opacity .2s}
+  .go:hover{transform:scale(1.03)} .go:active{transform:scale(.97)}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .seg button{border:0;background:none;cursor:pointer;font:inherit;font-size:14px;font-weight:550;
+    color:var(--muted);padding:8px 16px;border-radius:999px;transition:all .25s var(--ease)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .hint{font-size:13px;color:var(--faint);margin-bottom:40px}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:34px 34px 28px;box-shadow:var(--shadow);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    animation:rise .7s var(--ease) both;transition:transform .35s var(--ease)}
+  .card:hover{transform:translateY(-3px)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+  .who{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .name{font-size:21px;font-weight:650;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .meta{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .index{font-size:clamp(64px,10vw,84px);font-weight:700;letter-spacing:-.045em;line-height:1;
+    margin:26px 0 10px;font-variant-numeric:tabular-nums}
+  .delta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;
+    padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .delta.down{background:var(--down-soft);color:var(--down)}
+  .thesis{font-size:15px;color:var(--muted);margin-top:14px;line-height:1.5}
+  .rows{margin-top:26px;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);
+    font-size:14.5px;color:var(--muted)}
+  .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  details{margin-top:18px}
+  summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted);list-style:none;
+    display:flex;align-items:center;gap:6px;transition:color .2s}
+  summary:hover{color:var(--ink)} summary::-webkit-details-marker{display:none}
+  summary::after{content:"›";font-size:16px;transition:transform .3s var(--ease)}
+  details[open] summary::after{transform:rotate(90deg)}
+  .proof{margin-top:14px;font-size:12px;line-height:1.7;color:var(--faint);
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;word-break:break-all}
+  .actions{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+  .verify{border:1px solid var(--line);background:none;cursor:pointer;font:inherit;
+    font-size:14.5px;font-weight:600;color:var(--ink);border-radius:999px;padding:11px 22px;
+    transition:all .25s var(--ease)}
+  .verify:hover{border-color:var(--accent);color:var(--accent)}
+  .verify:active{transform:scale(.97)} .verify:disabled{opacity:.5;cursor:wait}
+  .verdict{font-size:14.5px;font-weight:600}
+  .verdict.ok{color:var(--accent)} .verdict.bad{color:var(--down)} .verdict.wait{color:var(--muted);font-weight:500}
+
+  /* states */
+  .skeleton .bar{border-radius:12px;background:linear-gradient(100deg,var(--line) 40%,transparent 55%,var(--line) 70%);
+    background-size:200% 100%;animation:shimmer 1.4s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .error{font-size:16px;line-height:1.55;color:var(--muted);margin-top:18px}
+  .error b{color:var(--down)}
+
+  footer{margin-top:72px;padding-top:28px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-size:13.5px;color:var(--faint);line-height:1.6}
+  footer b{color:var(--muted);font-weight:600}
+  @media (max-width:560px){
+    main{padding:48px 18px 72px}
+    .card{padding:28px 24px 24px}
+    .search{gap:8px}.seg button{padding:8px 13px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<main>
+  <p class="eyebrow">Chess Player Index Oracle</p>
+  <h1>Long form.<br>Short fade.</h1>
+  <p class="lede">One index per player, from <b>rating, recent form vs expected score, and activity decay</b>.
+  Every record is signed and hashed. Anyone can recompute it from public games.</p>
+
+  <form class="search" id="search">
+    <label class="field">
+      <input id="u" placeholder="Search any username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username">
+      <button class="go" type="submit">Get index</button>
+    </label>
+    <div class="seg" id="platform" role="group" aria-label="Platform">
+      <button type="button" data-v="chesscom" aria-pressed="true">Chess.com</button>
+      <button type="button" data-v="lichess" aria-pressed="false">Lichess</button>
+    </div>
+    <div class="seg" id="timeClass" role="group" aria-label="Time class">
+      <button type="button" data-v="blitz" aria-pressed="true">Blitz</button>
+      <button type="button" data-v="rapid" aria-pressed="false">Rapid</button>
+      <button type="button" data-v="bullet" aria-pressed="false">Bullet</button>
+    </div>
+  </form>
+  <p class="hint">Live from public Chess.com and Lichess data. No account, no keys.</p>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+
+  <footer>
+    <span><b>chess-index-v1</b> · Base rating × 0.5 · Form vs expected score · Decay after 7 idle days</span>
+    <span>Always ask for proofs.</span>
+  </footer>
+</main>
+
 <script>
-const grid=document.getElementById('grid');
-async function loadOne(username,platform='chesscom',timeClass='blitz',prepend=false){
-  const card=document.createElement('div');card.className='card';
-  card.innerHTML='<div class="name">'+username+'</div><div class="idx">…</div>';
-  prepend?grid.prepend(card):grid.append(card);
+const grid = document.getElementById('grid');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d=2) => Number(n).toFixed(d);
+const signed = n => (n > 0 ? '+' : '') + fmt(n);
+
+function seg(id){
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  return () => el.querySelector('[aria-pressed="true"]').dataset.v;
+}
+const platform = seg('platform'), timeClass = seg('timeClass');
+
+function countUp(el, target){
+  const t0 = performance.now(), dur = 900;
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(target * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+async function loadOne(username, plat = 'chesscom', tc = 'blitz', prepend = false){
+  username = username.trim(); if (!username) return;
+  const card = document.createElement('article');
+  card.className = 'card skeleton';
+  card.innerHTML = `<div class="who"><div class="name">${esc(username)}</div><div class="meta">${esc(plat)} · ${esc(tc)}</div></div>
+    <div class="bar" style="height:72px;margin:26px 0 16px"></div>
+    <div class="bar" style="height:18px;width:55%"></div>`;
+  prepend ? grid.prepend(card) : grid.append(card);
   try{
-    const r=await fetch(`/api/index?platform=${platform}&username=${username}&timeClass=${timeClass}`);
-    const d=await r.json(); if(d.error) throw new Error(d.error);
-    const c=d.components;
-    card.innerHTML=`<div class="name">${d.player}</div><div class="idx">${d.index}</div>
-    <div class="row"><span>rating</span><b>${c.rating}</b></div>
-    <div class="row"><span>base</span><b>${c.base}</b></div>
-    <div class="row"><span>form</span><b>${c.form>0?'+':''}${c.form}</b></div>
-    <div class="row"><span>form30 / form90</span><b>${c.form30} / ${c.form90}</b></div>
-    <div class="row"><span>games 30d / 90d</span><b>${c.games_30d} / ${c.games_90d}</b></div>
-    <div class="row"><span>volatility</span><b>${c.vol}</b></div>
-    <div class="row"><span>decay</span><b>${c.decay}</b></div>
-    <div class="row"><span>sequence</span><b>${d.sequence}</b></div>
-    <p class="hash">inputs ${d.inputs_hash}<br>${d.timestamp_utc} · ${d.formula_version}</p>
-    <button onclick="verify(this,'${username}','${platform}','${timeClass}')">Verify proof</button>
-    <span class="v"></span>`;
-  }catch(e){card.innerHTML='<div class="name">'+username+'</div><p class="bad">'+e.message+'</p>';}
+    const r = await fetch(`/api/index?platform=${encodeURIComponent(plat)}&username=${encodeURIComponent(username)}&timeClass=${encodeURIComponent(tc)}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    const c = d.components, down = c.form < 0;
+    card.classList.remove('skeleton');
+    card.innerHTML = `
+      <div class="who"><div class="name">${esc(String(d.player).split(':')[1] || d.player)}</div><div class="meta">${esc(plat)} · ${esc(tc)}</div></div>
+      <div class="index">0.00</div>
+      <span class="delta${down ? ' down' : ''}">${down ? '▼' : '▲'} ${signed(c.form)} form</span>
+      <p class="thesis">${down
+        ? 'Fading versus expected score. The short thesis is mean reversion.'
+        : 'In form versus expected score. Momentum, until it mean-reverts.'}</p>
+      <div class="rows">
+        <div class="row"><span>Rating</span><b>${esc(c.rating)}</b></div>
+        <div class="row"><span>Base</span><b>${fmt(c.base)}</b></div>
+        <div class="row"><span>Form 30d / 90d</span><b>${signed(c.form30)} / ${signed(c.form90)}</b></div>
+        <div class="row"><span>Games 30d / 90d</span><b>${esc(c.games_30d)} / ${esc(c.games_90d)}</b></div>
+        <div class="row"><span>Volatility</span><b>${fmt(c.vol)}</b></div>
+        <div class="row"><span>Decay</span><b>${fmt(c.decay)}</b></div>
+      </div>
+      <details>
+        <summary>Proof record · sequence ${esc(d.sequence)}</summary>
+        <p class="proof">inputs ${esc(d.inputs_hash)}<br>
+        ${esc(d.timestamp_utc)} · ${esc(d.formula_version)}<br>
+        Signed ed25519, hash-chained. Recompute from public games to verify.</p>
+      </details>
+      <div class="actions">
+        <button class="verify" type="button">Verify proof</button>
+        <span class="verdict" role="status"></span>
+      </div>`;
+    countUp(card.querySelector('.index'), Number(d.index));
+    card.querySelector('.verify').addEventListener('click', e => verify(e.currentTarget, username, plat, tc));
+  }catch(e){
+    card.classList.remove('skeleton');
+    card.innerHTML = `<div class="who"><div class="name">${esc(username)}</div><div class="meta">${esc(plat)} · ${esc(tc)}</div></div>
+      <p class="error"><b>Could not load this player.</b><br>${esc(e.message)}</p>`;
+  }
 }
-async function verify(btn,username,platform,timeClass){
-  const out=btn.parentElement.querySelector('.v');out.textContent=' recomputing…';
-  const r=await fetch(`/api/verify?platform=${platform}&username=${username}&timeClass=${timeClass}`);
-  const d=await r.json();
-  out.innerHTML=d.checks?.all?' <b class="ok">✓ proof matches</b>':' <b class="bad">✗ mismatch '+JSON.stringify(d.checks)+'</b>';
+
+async function verify(btn, username, plat, tc){
+  const out = btn.parentElement.querySelector('.verdict');
+  btn.disabled = true;
+  out.className = 'verdict wait'; out.textContent = 'Recomputing from public games…';
+  try{
+    const r = await fetch(`/api/verify?platform=${encodeURIComponent(plat)}&username=${encodeURIComponent(username)}&timeClass=${encodeURIComponent(tc)}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    const ok = d.checks && d.checks.all;
+    out.className = 'verdict ' + (ok ? 'ok' : 'bad');
+    out.textContent = ok ? '✓ Proof matches' : '✗ Mismatch ' + JSON.stringify(d.checks);
+  }catch(e){
+    out.className = 'verdict bad'; out.textContent = '✗ ' + e.message;
+  }finally{ btn.disabled = false; }
 }
-loadOne('magnuscarlsen');loadOne('hikaru');loadOne('gothamchess');
-</script></body></html>
+
+document.getElementById('search').addEventListener('submit', e => {
+  e.preventDefault();
+  loadOne(document.getElementById('u').value, platform(), timeClass(), true);
+});
+
+loadOne('magnuscarlsen');
+loadOne('hikaru');
+</script>
+</body>
+</html>
