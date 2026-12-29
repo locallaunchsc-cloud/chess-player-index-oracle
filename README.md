@@ -108,6 +108,67 @@ The full signed record rides along in the payload, so any consumer can recompute
 
 Honest scope: this adapter is the interface, formatter, and validation layer, with tests. It is not a deployed on-chain integration yet. The exact next step to wire it on-chain: implement this payload in a Solana program, or as a percolator oracle module against their custom oracle interface, that verifies the ed25519 signature against the pinned signer public key, rejects sequence less than or equal to last seen, enforces the freshness window and the 8 percent jump guard, and writes `index_price_scaled` as the market reference price. Then launch a CHESS-MAGNUSCARLSEN-BLITZ market against it with position limits sized from published volatility.
 
+## Live oracle feed
+
+One endpoint, five markets, signed updates in percolator adapter format.
+Poll it, verify every record against public games, then trust the price.
+
+```bash
+npm start
+curl http://localhost:3000/api/feed
+# deployed host serves the same path: curl https://<your-host>/api/feed
+```
+
+Watchlist, Chess.com blitz, usernames verified against the public profile API:
+
+| Market | Player | Username |
+|---|---|---|
+| CHESS-MAGNUSCARLSEN-BLITZ | Magnus Carlsen | magnuscarlsen |
+| CHESS-HIKARU-BLITZ | Hikaru Nakamura | hikaru |
+| CHESS-FABIANOCARUANA-BLITZ | Fabiano Caruana | fabianocaruana |
+| CHESS-LACHESISQ-BLITZ | Ian Nepomniachtchi | lachesisq |
+| CHESS-FIROUZJA2003-BLITZ | Alireza Firouzja | firouzja2003 |
+
+Response shape: `{feed, formula_version, generated_at_utc, count, markets[], errors[]}`.
+Each market is a full oracle update: `market_id`, `index_price_scaled`
+(index times 1,000,000), `volatility_scaled`, `timestamp_unix`, `sequence`,
+`prev_record_hash`, `inputs_hash`, `signer`, `signature`, the full signed
+`record` riding along for recompute, and consumer-side `checks` from
+`validateOracleUpdate`. Records are cached 5 minutes per player, so polling
+does not hammer Chess.com. If one player fetch fails upstream, that player
+lands in `errors` and the rest of the feed still serves.
+
+Verified live Dec 29, 2026: all 5 markets returned, every check true.
+Magnus 1625.06 (form -12.94), Hikaru 1692.37 (form -8.13), Alireza 1654.37
+(form -9.63), Fabiano 1626.53 (form -1.47), Nepo 1600.95 (form -3.55).
+Every top player was below base that night. The feed is the proof, not a
+screenshot of the feed.
+
+## Backtest: does extreme form mean-revert?
+
+Full method, tables, and caveats in [BACKTEST.md](BACKTEST.md).
+Reproduce it: `node scripts/backtest.js` fetches live Chess.com archives
+and rewrites the report. Headline from the Dec 29, 2026 run:
+
+- 7 top blitz players (Magnus, Hikaru, Alireza, Fabiano, Nepo, Nihal, Hans),
+  13,542 rated blitz games, 128 qualifying snapshots every 14 days through
+  2026, full confidence only (30+ games in prior 30 days).
+- Extreme readings, |form| >= 10, n=42: index reverted toward base by
+  +25.20 points signed over 14 days and +18.49 over 30 days, hit rate 74%
+  (31 of 42).
+- Cold readings (form <= -10, n=22): index +32.80 mean over 30 days, median
+  +42.04, hit rate 82%. Future performance delta +0.022 per game, so cold
+  players then outscored Elo expectation. Not only window arithmetic.
+- Hot readings (form >= 10, n=20): index -40.35 in 14 days, only -2.74 over
+  30 (median -9.73), hit rate 65%. Form gave back -22.57 points while base
+  rose +20.15. Rating catch-up eats the short over a month.
+- Correlation of form with future performance delta: -0.219 at 14 days,
+  -0.370 at 30 days. Performance itself reverted, beyond mechanical decay.
+- Asymmetry, plainly: long the cold player reverted stronger and longer
+  than short the hot player in this sample. Overlapping windows, 7 players,
+  one year. Descriptive, not predictive proof, and no market exists yet.
+  The script prints whatever the archives say, weak or strong.
+
 ## Manipulation risks
 
 - Tanking your own index while short: form moves slowly by design, one thrown game is a small weighted delta, jump guard and position limits cap the payout. A subtle tank over weeks is hard to prove, and we say so.
@@ -119,7 +180,7 @@ Honest scope: this adapter is the interface, formatter, and validation layer, wi
 ## Roadmap
 
 - MVP: formula v1, Chess.com and Lichess sources, signed chained records, verifier CLI and web button. No market, no money. Proof first.
-- v1.5: player self-claim and opt-in, opponent diversity caps, annulment handling, public feed API.
+- v1.5: player self-claim and opt-in, opponent diversity caps, annulment handling. Public feed API shipped: GET /api/feed, see Live oracle feed above.
 - v2: percolator adapter, stale and jump guard rules in market params, multisig signer, player vs player spread markets.
 - v3: verified implementation of the scoring function, threshold signing, cross-platform merged index.
 

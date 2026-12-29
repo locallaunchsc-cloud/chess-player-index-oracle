@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fetchPlayer } from "./sources.js";
 import { makeRecord, verifyRecord, ensureKeys, readLog } from "./proof.js";
+import { WATCHLIST, FEED_PLATFORM, FEED_TIME_CLASS, buildFeed } from "./feed.js";
 
 const port = process.env.PORT || 3000;
 const page = fs.readFileSync(path.join(import.meta.dirname, "..", "public", "index.html"), "utf8");
@@ -44,6 +45,17 @@ http.createServer(async (req, res) => {
       const data = await fetchPlayer(platform, username, timeClass);
       const { publicKeyPem } = ensureKeys();
       return json(res, 200, { record, checks: verifyRecord(record, data, publicKeyPem) });
+    }
+    if (url.pathname === "/api/feed") {
+      // Signed percolator-format updates for the watchlist. Records are
+      // cached 5 minutes per player (playerRecord), so polling the feed
+      // does not hammer Chess.com or spam the append-only log.
+      const records = [], errors = [];
+      for (const { username } of WATCHLIST) {
+        try { records.push(await playerRecord(FEED_PLATFORM, username, FEED_TIME_CLASS)); }
+        catch (e) { errors.push({ username, error: String(e.message || e) }); }
+      }
+      return json(res, errors.length && !records.length ? 502 : 200, buildFeed(records, errors));
     }
     if (url.pathname === "/api/log") return json(res, 200, readLog().slice(-50));
     if (url.pathname === "/api/pubkey") {
