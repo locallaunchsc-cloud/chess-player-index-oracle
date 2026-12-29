@@ -1,5 +1,5 @@
 node_modules/
-keys/*.pem
+keys/private.pem
 keys/private*
 data/*.jsonl
 .env

@@ -2,10 +2,16 @@
 const UA = { "User-Agent": "chess-index-oracle/1.0 (open source; contact via GitHub)" };
 const DAY = 86400000;
 
-async function getJson(url, headers = {}) {
-  const r = await fetch(url, { headers: { ...UA, ...headers } });
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.json();
+async function getJson(url, headers = {}, tries = 3) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, { headers: { ...UA, ...headers } });
+    if (r.ok) return r.json();
+    if (r.status === 429 && i < tries - 1) {
+      await new Promise(res => setTimeout(res, 2000 * (i + 1)));
+      continue;
+    }
+    throw new Error(`${r.status} ${url}`);
+  }
 }
 
 const WIN = new Set(["win"]);
