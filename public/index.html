@@ -111,6 +111,66 @@
   .error{font-size:16px;line-height:1.55;color:var(--muted);margin-top:18px}
   .error b{color:var(--down)}
 
+  /* paper trading */
+  .paper{margin-top:72px}
+  .paper h2{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:14px 0 14px}
+  .paper .lede{max-width:620px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin:34px 0 20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .stat span{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .stat b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+  .stat b.up{color:var(--accent)} .stat b.down{color:var(--down)}
+  .ticket{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+    box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .ticket-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  .ticket label{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+  .ticket input{width:100%;border:1px solid var(--line);background:none;border-radius:16px;padding:14px 16px;
+    font:inherit;font-size:16px;font-weight:550;color:var(--ink);outline:none;transition:border-color .25s var(--ease)}
+  .ticket input:focus{border-color:var(--accent)}
+  .ticket .seg{width:100%} .ticket .seg button{flex:1;padding:12px 8px}
+  .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chips button{border:1px solid var(--line);background:none;cursor:pointer;font:inherit;font-size:13.5px;
+    font-weight:600;color:var(--muted);border-radius:999px;padding:7px 14px;transition:all .2s var(--ease)}
+  .chips button:hover{color:var(--ink);border-color:var(--accent)}
+  .quote-line{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+  .quote-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .open-btn{border:0;cursor:pointer;font:inherit;font-size:16px;font-weight:650;border-radius:999px;
+    padding:15px 34px;background:var(--accent);color:#fff;transition:transform .2s var(--ease),opacity .2s}
+  .open-btn.short{background:var(--down)}
+  .open-btn:hover{transform:scale(1.03)} .open-btn:active{transform:scale(.97)}
+  .open-btn:disabled{opacity:.45;cursor:wait;transform:none}
+  .ticket-msg{font-size:14.5px;font-weight:600;margin-top:14px;min-height:20px}
+  .ticket-msg.bad{color:var(--down)} .ticket-msg.ok{color:var(--accent)}
+  .subhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:38px 0 14px;flex-wrap:wrap}
+  .subhead h3{font-size:20px;font-weight:650;letter-spacing:-.02em}
+  .ghost{border:1px solid var(--line);background:none;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;
+    color:var(--muted);border-radius:999px;padding:8px 16px;transition:all .2s var(--ease)}
+  .ghost:hover{color:var(--ink);border-color:var(--accent)}
+  .pos{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin-bottom:12px;
+    box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .pos .who-line{font-size:17px;font-weight:650;letter-spacing:-.01em}
+  .side{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);vertical-align:2px;margin-left:8px}
+  .side.short{background:var(--down-soft);color:var(--down)}
+  .pos .detail{font-size:13.5px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.55}
+  .pos .pnl{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right}
+  .pos .pnl.up{color:var(--accent)} .pos .pnl.down{color:var(--down)}
+  .pos .pnl small{display:block;font-size:12px;font-weight:600;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+  .empty{font-size:15px;color:var(--muted);line-height:1.6;padding:8px 2px}
+  .hist-row{display:flex;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);
+    font-size:14.5px;color:var(--muted);flex-wrap:wrap}
+  .hist-row b{font-variant-numeric:tabular-nums}
+  .hist-row .up{color:var(--accent)} .hist-row .down{color:var(--down)}
+  @media (max-width:640px){
+    .ticket{padding:22px 18px}
+    .ticket-grid{grid-template-columns:1fr}
+    .open-btn{width:100%}
+    .pos .pnl{text-align:left}
+  }
+
   footer{margin-top:72px;padding-top:28px;border-top:1px solid var(--line);
     display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
     font-size:13.5px;color:var(--faint);line-height:1.6}
@@ -149,6 +209,78 @@
   <p class="hint">Live from public Chess.com and Lichess data. No account, no keys.</p>
 
   <section class="grid" id="grid" aria-live="polite"></section>
+
+  <section class="paper" id="paper">
+    <p class="eyebrow">Paper trading</p>
+    <h2>Trade the index.<br>Fake money, real prices.</h2>
+    <p class="lede">You start with <b>$10,000 paper</b>. Long a player in form, short a player fading.
+    PnL settles against the live signed index. <b>Paper trading only. No real money, ever.</b>
+    Your account lives in this browser.</p>
+
+    <div class="stats">
+      <div class="stat"><span>Equity</span><b id="p-equity">$10,000</b></div>
+      <div class="stat"><span>Cash available</span><b id="p-cash">$10,000</b></div>
+      <div class="stat"><span>Unrealized PnL</span><b id="p-unrealized">$0</b></div>
+    </div>
+
+    <div class="ticket">
+      <div class="ticket-grid">
+        <div>
+          <label for="p-user">Player username</label>
+          <input id="p-user" value="magnuscarlsen" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <div class="chips">
+            <button type="button" data-user="magnuscarlsen">Magnus</button>
+            <button type="button" data-user="hikaru">Hikaru</button>
+            <button type="button" data-user="firouzja2003">Alireza</button>
+            <button type="button" data-user="fabianocaruana">Fabiano</button>
+          </div>
+        </div>
+        <div>
+          <label>Side</label>
+          <div class="seg" id="p-side" role="group" aria-label="Side">
+            <button type="button" data-v="long" aria-pressed="true">Long</button>
+            <button type="button" data-v="short" aria-pressed="false">Short</button>
+          </div>
+        </div>
+        <div>
+          <label for="p-size">Size (margin, $)</label>
+          <input id="p-size" type="number" inputmode="decimal" min="1" step="any" value="500">
+          <div class="chips">
+            <button type="button" data-size="100">$100</button>
+            <button type="button" data-size="500">$500</button>
+            <button type="button" data-size="1000">$1,000</button>
+            <button type="button" data-size="2500">$2,500</button>
+          </div>
+        </div>
+        <div>
+          <label>Leverage</label>
+          <div class="seg" id="p-lev" role="group" aria-label="Leverage">
+            <button type="button" data-v="1" aria-pressed="true">1x</button>
+            <button type="button" data-v="2" aria-pressed="false">2x</button>
+            <button type="button" data-v="5" aria-pressed="false">5x</button>
+          </div>
+        </div>
+      </div>
+      <div class="quote-line">
+        <span id="p-quote">Fetching live index…</span>
+        <button class="open-btn" id="p-open" type="button">Open long</button>
+      </div>
+      <p class="ticket-msg" id="p-msg" role="status"></p>
+      <p class="hint" style="margin:4px 0 0">Chess.com blitz unless you change the selectors above. Loss is capped at your margin. Prices refresh every minute.</p>
+    </div>
+
+    <div class="subhead">
+      <h3>Open positions</h3>
+      <span>
+        <button class="ghost" id="p-refresh" type="button">Refresh prices</button>
+        <button class="ghost" id="p-reset" type="button">Reset account</button>
+      </span>
+    </div>
+    <div id="p-positions"></div>
+
+    <div class="subhead"><h3>Trade history</h3></div>
+    <div id="p-history"></div>
+  </section>
 
   <footer>
     <span><b>chess-index-v1</b> · Base rating × 0.5 · Form vs expected score · Decay after 7 idle days</span>
@@ -253,6 +385,173 @@ document.getElementById('search').addEventListener('submit', e => {
 
 loadOne('magnuscarlsen');
 loadOne('hikaru');
+</script>
+
+<script type="module">
+import { freshState, openPosition, closePosition, unrealizedPnl, realizedPnl, equity, playerKey }
+  from '/paper.js';
+
+const KEY = 'chessperp-paper-v1';
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const escP = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || freshState(); }
+catch { state = freshState(); }
+if (!Array.isArray(state.positions) || !Array.isArray(state.history) || !Number.isFinite(state.balance)) state = freshState();
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+const quotes = {};   // playerKey -> current index
+let ticketQuote = null;
+
+function segVal(id){ return $(id).querySelector('[aria-pressed="true"]').dataset.v; }
+function wireSeg(id, onChange){
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    onChange && onChange();
+  });
+}
+
+async function fetchIndex(username, plat, tc){
+  const r = await fetch(`/api/index?platform=${encodeURIComponent(plat)}&username=${encodeURIComponent(username)}&timeClass=${encodeURIComponent(tc)}`);
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return Number(d.index);
+}
+
+async function refreshTicket(){
+  const username = $('p-user').value.trim();
+  const plat = platform(), tc = timeClass();
+  ticketQuote = null;
+  if (!username){ $('p-quote').textContent = 'Enter a username.'; return; }
+  $('p-quote').textContent = `Fetching ${username}…`;
+  try{
+    const index = await fetchIndex(username, plat, tc);
+    ticketQuote = { username, plat, tc, index };
+    quotes[playerKey({username, platform: plat, timeClass: tc})] = index;
+    $('p-quote').innerHTML = `<b>${escP(username)}</b> index <b>${index.toFixed(2)}</b> · ${escP(plat)} ${escP(tc)}`;
+  }catch(e){
+    $('p-quote').textContent = `Could not load ${username}: ${e.message}`;
+  }
+  render();
+}
+
+async function refreshPositions(){
+  const keys = [...new Map(state.positions.map(p => [playerKey(p), p])).values()];
+  await Promise.all(keys.map(async p => {
+    try { quotes[playerKey(p)] = await fetchIndex(p.username, p.platform, p.timeClass); }
+    catch { /* keep last known quote, position shows stale */ }
+  }));
+  render();
+}
+
+function render(){
+  const eq = equity(state, quotes);
+  let unreal = 0;
+  for (const p of state.positions){
+    const cur = quotes[playerKey(p)];
+    if (Number.isFinite(cur)) unreal += realizedPnl(p, cur);
+  }
+  $('p-equity').textContent = money(eq);
+  $('p-equity').className = eq >= 10000 ? 'up' : 'down';
+  $('p-cash').textContent = money(state.balance);
+  $('p-unrealized').textContent = (unreal > 0 ? '+' : '') + money(unreal);
+  $('p-unrealized').className = unreal >= 0 ? 'up' : 'down';
+
+  const side = segVal('p-side');
+  const btn = $('p-open');
+  btn.textContent = side === 'long' ? 'Open long' : 'Open short';
+  btn.className = 'open-btn' + (side === 'short' ? ' short' : '');
+
+  $('p-positions').innerHTML = state.positions.length ? state.positions.map(p => {
+    const cur = quotes[playerKey(p)];
+    const has = Number.isFinite(cur);
+    const pnl = has ? realizedPnl(p, cur) : 0;
+    const pct = has ? (unrealizedPnl(p, cur) / p.size * 100) : 0;
+    return `<div class="pos">
+      <div>
+        <div class="who-line">${escP(p.username)}<span class="side${p.side === 'short' ? ' short' : ''}">${p.side} ${p.leverage}x</span></div>
+        <div class="detail">${money(p.size)} margin · entry ${p.entry.toFixed(2)} · now ${has ? cur.toFixed(2) : 'loading…'} · ${escP(p.platform)} ${escP(p.timeClass)}<br>
+        Opened ${new Date(p.openedAt).toLocaleString()}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div class="pnl ${pnl >= 0 ? 'up' : 'down'}">${has ? (pnl > 0 ? '+' : '') + money(pnl) : '--'}<small>${has ? pct.toFixed(2) + '% on margin' : 'no quote'}</small></div>
+        <button class="ghost" type="button" data-close="${escP(p.id)}" ${has ? '' : 'disabled'}>Close</button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="empty">No open positions. Pick a player above and take a side. Cold players bounced +32.8 points in 30 days in the backtest.</p>';
+
+  $('p-history').innerHTML = state.history.length ? state.history.map(t => `
+    <div class="hist-row">
+      <span><b style="color:var(--ink)">${escP(t.username)}</b> ${t.side} ${t.leverage}x · ${money(t.size)} · ${t.entry.toFixed(2)} → ${t.exit.toFixed(2)}</span>
+      <span>${new Date(t.closedAt).toLocaleDateString()} · <b class="${t.pnl >= 0 ? 'up' : 'down'}">${t.pnl > 0 ? '+' : ''}${money(t.pnl)}</b></span>
+    </div>`).join('') : '<p class="empty">No closed trades yet.</p>';
+}
+
+function msg(text, ok){
+  const el = $('p-msg');
+  el.textContent = text;
+  el.className = 'ticket-msg ' + (ok ? 'ok' : 'bad');
+}
+
+$('p-open').addEventListener('click', async () => {
+  const btn = $('p-open');
+  btn.disabled = true;
+  try{
+    await refreshTicket();               // entry is the freshest live index
+    if (!ticketQuote) throw new Error('No live index for that player. Check the username.');
+    const result = openPosition(state, {
+      username: ticketQuote.username, platform: ticketQuote.plat, timeClass: ticketQuote.tc,
+      side: segVal('p-side'), size: Number($('p-size').value),
+      leverage: Number(segVal('p-lev')), entry: ticketQuote.index, now: Date.now(),
+    });
+    if (result.error) throw new Error(result.error);
+    state = result.state; save(); render();
+    msg(`${result.position.side === 'long' ? 'Long' : 'Short'} ${result.position.username} opened at ${result.position.entry.toFixed(2)}.`, true);
+  }catch(e){ msg(e.message, false); }
+  finally{ btn.disabled = false; }
+});
+
+$('p-positions').addEventListener('click', async e => {
+  const b = e.target.closest('[data-close]'); if (!b) return;
+  const p = state.positions.find(x => x.id === b.dataset.close); if (!p) return;
+  b.disabled = true; b.textContent = 'Closing…';
+  try{
+    const exit = await fetchIndex(p.username, p.platform, p.timeClass);  // settle on fresh index
+    quotes[playerKey(p)] = exit;
+    const result = closePosition(state, p.id, exit, Date.now());
+    if (result.error) throw new Error(result.error);
+    state = result.state; save(); render();
+    msg(`Closed ${p.username} at ${exit.toFixed(2)} for ${result.trade.pnl > 0 ? '+' : ''}${money(result.trade.pnl)}.`, result.trade.pnl >= 0);
+  }catch(err){ msg(err.message, false); render(); }
+});
+
+$('p-refresh').addEventListener('click', refreshPositions);
+$('p-reset').addEventListener('click', () => {
+  if (!confirm('Reset paper account to $10,000? Open positions and history will be cleared.')) return;
+  state = freshState(); save(); render();
+  msg('Account reset to $10,000 paper.', true);
+});
+
+wireSeg('p-side', render);
+wireSeg('p-lev');
+document.querySelectorAll('[data-user]').forEach(b => b.addEventListener('click', () => {
+  $('p-user').value = b.dataset.user; refreshTicket();
+}));
+document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+  $('p-size').value = b.dataset.size;
+}));
+let debounce;
+$('p-user').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(refreshTicket, 600); });
+document.getElementById('platform').addEventListener('click', refreshTicket);
+document.getElementById('timeClass').addEventListener('click', refreshTicket);
+
+render();
+refreshTicket();
+refreshPositions();
+setInterval(refreshPositions, 60000);
 </script>
 </body>
 </html>

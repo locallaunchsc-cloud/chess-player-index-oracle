@@ -7,6 +7,7 @@ import { WATCHLIST, FEED_PLATFORM, FEED_TIME_CLASS, buildFeed } from "./feed.js"
 
 const port = process.env.PORT || 3000;
 const page = fs.readFileSync(path.join(import.meta.dirname, "..", "public", "index.html"), "utf8");
+const paperJs = fs.readFileSync(path.join(import.meta.dirname, "paper.js"), "utf8");
 const cache = new Map();
 
 async function playerRecord(platform, username, timeClass) {
@@ -30,6 +31,11 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/html" });
       return res.end(page);
+    }
+    if (url.pathname === "/paper.js") {
+      // Shared paper-trading math, imported by the page as a module.
+      res.writeHead(200, { "Content-Type": "text/javascript" });
+      return res.end(paperJs);
     }
     if (url.pathname === "/api/index") {
       const platform = url.searchParams.get("platform") || "chesscom";

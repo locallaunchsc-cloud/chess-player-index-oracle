@@ -144,6 +144,23 @@ Magnus 1625.06 (form -12.94), Hikaru 1692.37 (form -8.13), Alireza 1654.37
 Every top player was below base that night. The feed is the proof, not a
 screenshot of the feed.
 
+## Paper trading
+
+The web UI ships a paper trading account: $10,000 fake balance per
+visitor, stored in browser localStorage, long or short any player's
+index at 1x, 2x, or 5x leverage. PnL settles against the live signed
+index from `/api/index`:
+
+```
+PnL = size * leverage * (current - entry) / entry   (long, inverse for short)
+```
+
+Opening locks the size as margin. Closing returns margin plus PnL,
+with loss capped at the margin. Open positions refresh every minute,
+trade history and reset are built in. Paper trading only, no real
+money. The math lives in `src/paper.js`, shared by the page and the
+tests, so what you trade on is what is tested.
+
 ## Backtest: does extreme form mean-revert?
 
 Full method, tables, and caveats in [BACKTEST.md](BACKTEST.md).
